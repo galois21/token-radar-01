@@ -1,0 +1,15 @@
+kit/
+out/
+output/
+verification/
+submission/
+.makefun/*.tar.gz
+*.keypair.json
+.env
+.env.*
+node_modules/
+__pycache__/
+*.pyc
+.playwright-cli/
+codex-step*.log
+prompt-step*.txt

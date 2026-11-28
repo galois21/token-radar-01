@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Token radar — the pre-token research desk</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to research</a>
+  <aside class="sidebar">
+    <a class="brand" href="#main"><span class="radar-mark" aria-hidden="true"><i></i></span><span>Token radar<small>Protocol research</small></span></a>
+    <div class="desk-label">Research desk</div>
+    <nav aria-label="Research views">
+      <button class="nav-item active" data-view="candidate" aria-current="page"><span class="nav-symbol" aria-hidden="true">◉</span><span>Candidates</span><b id="nav-candidate">—</b></button>
+      <button class="nav-item" data-view="existing"><span class="nav-symbol" aria-hidden="true">▥</span><span>Market references</span><b id="nav-existing">—</b></button>
+      <button class="nav-item" data-view="excluded"><span class="nav-symbol" aria-hidden="true">⊘</span><span>Excluded products</span><b id="nav-excluded">—</b></button>
+      <button class="nav-item model-nav" data-view="model"><span class="nav-symbol" aria-hidden="true">ƒ</span><span>Model &amp; coverage</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="field-graphic" aria-hidden="true"><span></span><i></i><b></b></div>
+      <strong>A record is a starting point.</strong>
+      <p>No recorded token does not prove a future launch. Follow the evidence before committing capital.</p>
+      <div class="source-label"><span class="tiny-dot"></span>Frozen DefiLlama snapshot</div>
+      <time id="sidebar-date">2026-11-14</time>
+    </div>
+  </aside>
+  <main id="main">
+    <header class="topbar"><span>Workspace <span class="crumb">/</span> <strong id="breadcrumb">Candidates</strong></span><div class="snapshot-pill"><span class="snapshot-icon" aria-hidden="true">▦</span>Snapshot <time id="snapshot-date">2026-11-14</time><span class="frozen">Frozen</span></div></header>
+    <section class="heading"><div><h1 id="view-title">Before the ticker.</h1><p id="view-description">A ranked field of protocols with no token in the record. Value the possibility, verify the opportunity.</p></div><button id="method-button" class="quiet-button">How the model works <span aria-hidden="true">↗</span></button></section>
+    <section class="metrics" aria-label="Snapshot coverage">
+      <div><span>Ranked candidates</span><strong id="metric-candidates">—</strong><small>No token recorded</small></div>
+      <div><span>Watchlist coverage</span><strong id="metric-watchlist">—</strong><small>Official set, fully retained</small></div>
+      <div><span>Early, below $50m TVL</span><strong id="metric-early">—</strong><small>Beyond the watchlist floor</small></div>
+      <div class="universe-metric"><span>Protocols accounted for</span><strong id="metric-total">—</strong><div class="coverage-bar" aria-hidden="true"><i id="bar-candidate"></i><i id="bar-existing"></i><i id="bar-excluded"></i></div></div>
+    </section>
+    <section id="validation-brief" class="validation-brief" aria-label="Measured model validation"></section>
+    <section id="research-panel" class="research-panel" aria-label="Protocol explorer">
+      <div class="filterbar">
+        <div class="search-field"><label for="search">Search protocol</label><div><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Name, symbol or slug" autocomplete="off"></div></div>
+        <div class="select-field"><label for="category">Category</label><select id="category"><option value="">All categories</option></select></div>
+        <div class="select-field"><label for="chain">Chain</label><select id="chain"><option value="">All chains</option></select></div>
+        <div class="scope-checks"><label><input id="early-only" type="checkbox">Early, under $50m</label><label><input id="watchlist-only" type="checkbox">Official watchlist</label></div>
+      </div>
+      <div class="resultbar"><span id="results" role="status" aria-live="polite"></span><div><span id="active-filters"></span><button id="clear-filters" class="text-button">Clear filters</button></div></div>
+      <div class="table-scroll"><table id="protocol-table"><caption class="sr-only">Protocol rankings and research status</caption><thead><tr>
+        <th class="rank-col" aria-sort="ascending"><button data-sort="rank">Rank <span>↑</span></button></th>
+        <th aria-sort="none"><button data-sort="name">Protocol <span>↕</span></button></th>
+        <th aria-sort="none"><button data-sort="category">Category <span>↕</span></button></th>
+        <th class="numeric" aria-sort="none"><button data-sort="tvl_usd">TVL <span>↕</span></button></th>
+        <th class="numeric" aria-sort="none"><button data-sort="change_7d">7d <span>↕</span></button></th>
+        <th class="numeric value-col" aria-sort="none"><button data-sort="implied_value_usd"><span id="value-heading">Implied cap</span> <span>↕</span></button></th>
+        <th class="access-col">Next step</th><th class="open-col"><span class="sr-only">Open detail</span></th>
+      </tr></thead><tbody id="table-body"></tbody></table></div>
+      <div id="empty-state" class="empty-state" hidden><strong>No records match these filters.</strong><p>Broaden the category or chain, or clear the search to return to the field.</p><button id="empty-reset" class="quiet-button">Clear filters</button></div>
+      <footer class="table-footer"><span id="page-label"></span><div><button id="previous" class="page-button" aria-label="Previous page">←</button><button id="next" class="page-button" aria-label="Next page">→</button></div></footer>
+    </section>
+    <section id="model-panel" class="model-panel" hidden></section>
+    <footer class="page-note"><span id="page-disclaimer">Implied circulating-cap scenarios, not FDV or a personal airdrop allocation. No launch or reward is verified.</span><span>Read the record. Test the thesis.</span></footer>
+  </main>
+  <dialog id="detail" class="detail-dialog" aria-labelledby="detail-title"><div id="detail-content"></div></dialog>
+  <script src="../data.js"></script>
+  <script src="evidence.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
