@@ -14,7 +14,7 @@ async (page) => {
   await page.locator('.name-button[data-open="curvance"]').click();
   const record = await page.evaluate(() => window.RADAR.rows.find(p => p.slug === 'curvance'));
   if (!await page.locator('.cost-verdict').isVisible()) throw new Error('cost verdict not visible');
-  await capture('2-detail.png', { view: 'detail', slug: record.slug, rank: record.rank, implied_value_usd: record.implied_value_usd, economics: record.economics });
+  await capture('2-detail.png', { view: 'detail', slug: record.slug, rank: record.rank, implied_value_usd: record.implied_value_usd, low_usd: record.low_usd, high_usd: record.high_usd, token_launch_probability: record.token_launch_probability, basis: record.launch_probability_basis, economics: record.economics });
   await page.locator('#close-detail').click();
   await page.locator('#clear-filters').click();
   await page.locator('#category').selectOption('Lending');

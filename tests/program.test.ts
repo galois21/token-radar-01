@@ -35,6 +35,16 @@ test('official dossier contains computed holdout metrics and hourly cost evidenc
       assert.deepEqual(evidence.validation[method].metrics, board.model.validation[method].metrics);
       assert.deepEqual(evidence.validation[method].baseline_metrics, board.model.validation[method].baseline_metrics);
     }
+    assert.deepEqual(evidence.comparison, board.model.comparison);
+    assert.equal(evidence.comparison.methods.length, 7);
+    assert.equal(evidence.comparison.selected, 'log-tvl-ols');
+    assert.deepEqual(evidence.interval_calibration, board.model.interval_calibration);
+    assert.deepEqual(evidence.launch_proxy, board.model.launch_proxy);
+    assert.equal(evidence.launch_proxy.groups.flatMap(g => g.slugs).length, 198);
+    for (const row of board.rows) {
+      const g = evidence.launch_proxy.groups.find(g => g.slugs.includes(row.slug));
+      assert.equal(g.probability, row.token_launch_probability, 'all198 individual probabilities enter dossier through explicit group membership');
+    }
     const dossier = JSON.parse(readFileSync(join(out, 'dossier.json'), 'utf8'));
     assert.ok(dossier.text.includes(source.trim()), 'generated numbers must survive official dossier serialization');
     assert.ok(!dossier.text.includes('[Cut at '));

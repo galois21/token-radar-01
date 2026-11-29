@@ -55,7 +55,7 @@ assert.ok(evidenceSource.startsWith('window.RADAR_EVIDENCE='), 'generated dossie
 const evidence = JSON.parse(evidenceSource.slice('window.RADAR_EVIDENCE='.length).trim().replace(/;$/, ''));
 const dataSource = readFileSync(join(output, 'data.js'), 'utf8');
 const data = JSON.parse(dataSource.slice('window.RADAR='.length).trim().replace(/;$/, ''));
-assert.equal(rows.length, 198, 'v2 retains 198 ranked records');
+assert.equal(rows.length, 198, 'v3 retains 198 ranked records');
 assert.equal(evidence.input_sha256, digest(readFileSync(input)), 'evidence bound to sealed input');
 assert.equal(board.input_sha256, evidence.input_sha256, 'board/evidence input agreement');
 assert.deepEqual(data.rows, rows, 'dashboard/board row agreement');
@@ -63,6 +63,18 @@ assert.deepEqual(data.universe, universe.protocols, 'dashboard/universe agreemen
 for (const method of ['leave_one_out', 'walk_forward']) {
   assert.deepEqual(evidence.validation[method].metrics, board.model.validation[method].metrics, 'dossier/board measured error agreement');
   assert.deepEqual(evidence.validation[method].baseline_metrics, board.model.validation[method].baseline_metrics, 'dossier/board baseline agreement');
+}
+assert.deepEqual(evidence.comparison, board.model.comparison, 'all comparison metrics visible in dossier');
+assert.equal(evidence.comparison.methods.length, 7);
+assert.equal(evidence.comparison.selected, 'log-tvl-ols');
+assert.deepEqual(evidence.interval_calibration, board.model.interval_calibration);
+assert.deepEqual(evidence.launch_proxy, board.model.launch_proxy);
+assert.equal(new Set(evidence.launch_proxy.groups.flatMap(g => g.slugs)).size, 198);
+for (const row of rows) {
+  const g = evidence.launch_proxy.groups.find(g => g.slugs.includes(row.slug));
+  assert.equal(g.probability, row.token_launch_probability);
+  assert.equal(row.token_launch_probability, row.launch_probability_basis.observed_token_records / row.launch_probability_basis.reference_records);
+  assert.ok(row.low_usd <= row.implied_value_usd && row.high_usd >= row.implied_value_usd);
 }
 assert.equal(evidence.economics.verdict_count, rows.length, 'all 198 cost verdicts published');
 assert.ok(rows.every(r => r.economics.reward_usd === null && r.economics.net_reward_usd_per_hour === null && !r.budget.executable), 'unknown rewards and unverified access');

@@ -1,0 +1,27 @@
+{
+  "provenance": "Frozen v2 board and universe before v3 output regeneration; hashes over slug-sorted JSON with the ordered fields below.",
+  "farm_fields": [
+    "slug",
+    "status",
+    "reason",
+    "watchlist",
+    "eligibility",
+    "eligibility_reason",
+    "budget",
+    "economics",
+    "plan",
+    "farm_steps"
+  ],
+  "farm_sha256": "cd0da23e974d1cd08daea78a362d269c2ec8977517cf38bc272838c4fb909faf",
+  "classification_fields": [
+    "slug",
+    "status",
+    "reason",
+    "watchlist",
+    "eligibility",
+    "eligibility_reason"
+  ],
+  "classification_sha256": "c4efcac7e1481a6733cd4c5a7a6b8020c510eb75e75372dce675ed3b21abac97",
+  "farm_source_sha256": "07b24bca18d4bc19ad81bf47361fd67507bd01cd8ebf1a2d7c09d9e22159d8d3",
+  "snapshot_source_sha256": "d222dc9ccd3d33e02f35814148ef0b24a7e839041baa2ad0137ad91b4716fc60"
+}

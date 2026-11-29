@@ -1,0 +1,20 @@
+{
+  "fields": [
+    "slug",
+    "rank",
+    "implied_value_usd"
+  ],
+  "sha256": "e44237c5c5693b8e8f394e547efcabde8a8daaa6d4eff3c6047fce1a5dc801bb",
+  "loo": {
+    "n": 119,
+    "median_ape_pct": 84.569357,
+    "median_factor_error": 3.360932,
+    "within_2x_pct": 32.773109
+  },
+  "walk_forward": {
+    "n": 57,
+    "median_ape_pct": 79.289493,
+    "median_factor_error": 2.844801,
+    "within_2x_pct": 36.842105
+  }
+}

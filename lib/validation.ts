@@ -21,26 +21,27 @@ function metrics(rows: Prediction[], field: 'predicted_usd' | 'baseline_usd') {
     within_2x_pct: round(100 * logErrors.filter(e => e <= Math.log(2)).length / rows.length),
   };
 }
-function predict(p: Protocol, train: Protocol[], asOf: string): Prediction {
+export type Predictor = (p: Protocol, train: Protocol[], asOf: string) => number;
+function predict(p: Protocol, train: Protocol[], asOf: string, predictor?: Predictor): Prediction {
   const peers = calibratePeers(train);
   const masked = { ...p, mcap_usd: null };
   return {
     slug: p.slug, token: p.gecko_id ?? p.symbol!, listed_at: p.listed_at,
     train_n: train.length, train_slugs: train.map(p => p.slug).sort(compare),
     // Score against the raw market cap, including ratios beyond calibration's 0.05–8 cap.
-    actual_usd: p.mcap_usd!, predicted_usd: valueProtocol(masked, asOf, peers).implied_value_usd,
+    actual_usd: p.mcap_usd!, predicted_usd: predictor ? predictor(masked, train, asOf) : valueProtocol(masked, asOf, peers).implied_value_usd,
     baseline_usd: Math.min(1e14, Math.max(1, Math.round(p.tvl_usd * peers.global))),
   };
 }
 function report(predictions: Prediction[]) {
   return { metrics: metrics(predictions, 'predicted_usd'), baseline_metrics: metrics(predictions, 'baseline_usd'), predictions };
 }
-export function evaluateValuation(protocols: Protocol[], asOf: string, options: { min_training_peers?: number } = {}) {
+export function evaluateValuation(protocols: Protocol[], asOf: string, options: { min_training_peers?: number; predictor?: Predictor } = {}) {
   const minTraining = options.min_training_peers ?? 30;
   if (!Number.isSafeInteger(minTraining) || minTraining < 1) throw new Error('min_training_peers must be a positive integer');
   // Freeze token representatives before splitting; alternate protocol versions never enter another fold.
   const selected = selectPeers(protocols);
-  const loo = selected.length < 2 ? [] : selected.map(p => predict(p, selected.filter(q => q.slug !== p.slug), asOf));
+  const loo = selected.length < 2 ? [] : selected.map(p => predict(p, selected.filter(q => q.slug !== p.slug), asOf, options.predictor));
   const dated = selected.filter(p => p.listed_at !== null && p.listed_at <= asOf)
     .sort((a, b) => compare(a.listed_at!, b.listed_at!) || compare(a.slug, b.slug));
   const forward: Prediction[] = [];
@@ -49,12 +50,12 @@ export function evaluateValuation(protocols: Protocol[], asOf: string, options: 
     // Strict date inequality keeps all same-day tokens in the test cohort, regardless of slug order.
     const train = dated.filter(q => q.listed_at! < p.listed_at!);
     if (train.length < minTraining) { warmup++; continue; }
-    forward.push(predict(p, train, asOf));
+    forward.push(predict(p, train, asOf, options.predictor));
   }
   return {
     version: 'heldout-v1', target: 'raw observed circulating market cap in the frozen snapshot',
     baseline: 'training global median of bounded mcap/TVL ratios × target TVL; no trend or maturity factors',
-    coefficients: 'v1 coefficients fixed before evaluation; no tuning or model selection on these holdouts',
+    coefficients: options.predictor ? 'Caller-selected estimator; coefficients and preprocessing fitted within each training fold. Reused holdouts also inform model selection; not an independent final test.' : 'v1 coefficients fixed before evaluation; no tuning or model selection on these holdouts',
     metrics_definition: 'median_ape_pct = median(100 × |prediction - actual| / actual); median_factor_error = exp(median(|ln(prediction / actual)|)); within_2x_pct = share with actual/2 <= prediction <= actual*2',
     peer_count: selected.length,
     leave_one_out: { method: 'leave-one-token-out; recalibrate from all other deduplicated token representatives', ...report(loo) },
@@ -69,7 +70,7 @@ export function evaluateValuation(protocols: Protocol[], asOf: string, options: 
       'Single snapshot: all TVL, market caps and 7-day changes are contemporaneous. This walk-forward is a listing-date ordered cohort stress test, not a historical backtest or proof of temporal forecasting skill.',
       'listed_at is the date tracking began for the chosen token representative, not a token launch date. Missing dates are excluded only from walk-forward; same-date cohorts never train on each other.',
       'Token representatives use current largest TVL; shared issuers and gecko-id/symbol aliases can remain unresolved. Selection and survivorship bias, plus missing market caps, limit generalization to pre-token launches.',
-      'Small category cohorts use the training global median; all errors score raw caps, without clipping truth. Assumed scenario bands are not calibrated confidence intervals.',
+      options.predictor ? 'Estimator-specific preprocessing uses training data only. All errors score raw caps, without clipping truth. Assumed scenario bands are not calibrated confidence intervals.' : 'Small category cohorts use the training global median; all errors score raw caps, without clipping truth. Assumed scenario bands are not calibrated confidence intervals.',
     ],
   };
 }

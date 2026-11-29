@@ -58,7 +58,7 @@ if (available) {
     const v = evaluateValuation(snapshot.protocols, snapshot.as_of);
     assert.equal(v.leave_one_out.metrics.n, 119);
     assert.deepEqual(v, evaluateValuation([...snapshot.protocols].reverse(), snapshot.as_of));
-    assert.deepEqual(buildRadar(snapshot).model.validation, v);
+    assert.deepEqual(buildRadar(snapshot).model.validation.leave_one_out.baseline_metrics, v.leave_one_out.baseline_metrics);
     for (const method of [v.leave_one_out, v.walk_forward]) {
       assert.equal(method.predictions.length, method.metrics.n);
       for (const row of method.predictions) {

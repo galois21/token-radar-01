@@ -46,6 +46,8 @@ try {
   const evidence = {
     as_of: radar.as_of, input_sha256: radar.input_sha256, model_version: radar.model.version,
     validation: validationSummary(radar.model.validation),
+    comparison: radar.model.comparison, fitted_parameters: radar.model.fitted_parameters,
+    interval_calibration: radar.model.interval_calibration, launch_proxy: radar.model.launch_proxy,
     economics: {
       verdict_count: radar.rows.filter(p => p.economics.verdict_code === 'defer-unverified-reward').length,
       scenarios: ['conditional', 'research', 'observe'].flatMap(eligibility => {
